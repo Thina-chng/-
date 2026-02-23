@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Break Point - 赛博朋克生存游戏</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+        <input type="text" id="inputLock" style="position: absolute; left: -9999px;" autocomplete="off">
+        
+        <!-- 开始菜单 -->
+        <div id="start-menu">
+            <div class="menu-content">
+                <h1 class="game-title">BREAK POINT</h1>
+                <p class="game-subtitle">赛博朋克生存游戏</p>
+                
+                <div id="loading-status">
+                    <div class="loading-spinner"></div>
+                    <p class="loading-text">加载中...</p>
+                    <div class="loading-details">
+                        <div id="audio-status">⏳ 音频系统初始化中...</div>
+                        <div id="music-status">⏳ 扫描音乐文件...</div>
+                        <div id="game-status">⏳ 游戏资源加载中...</div>
+                    </div>
+                </div>
+                
+                <button id="start-button" class="start-btn" style="display: none;">
+                    <span class="btn-text">开始游戏</span>
+                    <span class="btn-glow"></span>
+                </button>
+                
+                <button id="training-button" class="start-btn training-btn" style="display: none;">
+                    <span class="btn-text">训练模式</span>
+                    <span class="btn-glow"></span>
+                </button>
+                
+                <div class="controls-info">
+                    <p>WASD - 移动</p>
+                    <p>鼠标 - 瞄准</p>
+                    <p>左键 - 攻击</p>
+                    <p>ESC - 暂停</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 训练模式选择界面 -->
+        <div id="training-menu" class="hidden">
+            <div class="menu-content">
+                <h1 class="game-title">训练模式</h1>
+                <p class="game-subtitle">选择训练对象</p>
+                
+                <div class="training-options">
+                    <button class="training-option-btn" data-enemy="eliteDasher">
+                        <div class="option-icon">⚔️</div>
+                        <div class="option-name">精英冲刺者</div>
+                        <div class="option-desc">练习振刀反击技巧</div>
+                    </button>
+                    
+                    <button class="training-option-btn" data-enemy="basic">
+                        <div class="option-icon">🎯</div>
+                        <div class="option-name">基础敌人</div>
+                        <div class="option-desc">熟悉基础战斗</div>
+                    </button>
+                    
+                    <button class="training-option-btn" data-enemy="mixed">
+                        <div class="option-icon">🔥</div>
+                        <div class="option-name">混合训练</div>
+                        <div class="option-desc">所有敌人类型</div>
+                    </button>
+                </div>
+                
+                <button id="back-to-menu" class="menu-btn back-btn">返回主菜单</button>
+            </div>
+        </div>
+        
+        <!-- 死亡界面 -->
+        <div id="death-screen" style="display: none;">
+            <div class="death-content">
+                <h1 class="death-title">游戏结束</h1>
+                <p class="death-subtitle">你已阵亡</p>
+                
+                <div class="death-stats">
+                    <div class="stat-row">
+                        <span class="stat-label">存活时长:</span>
+                        <span class="stat-value" id="death-time">0:00</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">经历波次:</span>
+                        <span class="stat-value" id="death-wave">1</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">击杀数:</span>
+                        <span class="stat-value" id="death-kills">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">总伤害:</span>
+                        <span class="stat-value" id="death-damage">0</span>
+                    </div>
+                </div>
+                
+                <div class="leaderboard-input">
+                    <input type="text" id="player-name" placeholder="输入你的昵称" maxlength="12">
+                    <button id="submit-score" class="menu-btn">提交成绩</button>
+                </div>
+                
+                <div class="leaderboard" id="leaderboard">
+                    <h3>排行榜</h3>
+                    <div id="leaderboard-list"></div>
+                </div>
+                
+                <div class="death-buttons">
+                    <button id="restart-button" class="menu-btn">重新开始</button>
+                    <button id="main-menu-button" class="menu-btn">返回主菜单</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="ui">
+            <div id="stats">
+                <div>等级: <span id="level">1</span></div>
+                <div>经验: <span id="exp">0</span></div>
+                <div>时间: <span id="time">0:00</span></div>
+            </div>
+        </div>
+        
+        <!-- 移动端控制 -->
+        <div id="mobile-controls" style="display: none;">
+            <!-- 虚拟摇杆 -->
+            <div id="joystick-container">
+                <div id="joystick-base"></div>
+                <div id="joystick-stick"></div>
+            </div>
+            
+            <!-- 攻击按钮 -->
+            <div id="attack-button" class="mobile-button">
+                <span>攻击</span>
+            </div>
+            
+            <!-- 激光按钮 -->
+            <div id="laser-button" class="mobile-button">
+                <span>激光</span>
+            </div>
+            
+            <!-- 振刀按钮 -->
+            <div id="parry-button" class="mobile-button">
+                <span>振刀</span>
+            </div>
+            
+            <!-- 交互按钮 -->
+            <div id="interact-button" class="mobile-button" style="display: none;">
+                <span>E</span>
+            </div>
+            
+            <!-- 下一波按钮 -->
+            <div id="next-wave-button" class="mobile-button" style="display: none;">
+                <span>R</span>
+            </div>
+            
+            <!-- 暂停按钮 -->
+            <div id="pause-button" class="mobile-button-small">
+                <span>⏸</span>
+            </div>
+        </div>
+    </div>
+    <script src="game.js"></script>
+    <script src="game-advanced.js"></script>
+    <script src="audio-system.js"></script>
+    <script src="mobile-controls.js"></script>
+</body>
+</html>
